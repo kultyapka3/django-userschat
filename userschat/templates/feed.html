@@ -1,0 +1,148 @@
+{% extends 'main.html' %}
+{% load static %}
+<!doctype html>
+{% block content %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>UsersChat</title>
+    <link rel="stylesheet" type="text/css" media="screen" href="{% static 'styles/main.css' %}">
+</head>
+<body>
+    <section class="main--container">
+        <div class="header">
+            <div id="user" class="user-info">
+                <script type="text/javascript">
+                    let user = document.getElementById('user')
+
+                    let userWrapper = `<div class="user-info">
+                                            <strong>${localStorage.getItem('username')}</strong>
+                                        </div>`
+                    user.insertAdjacentHTML('afterbegin', userWrapper)
+                </script>
+            </div>
+
+            <section id="buttons">
+                <button id="leave-btn">Leave Chat</button>
+            </section>
+        </div>
+
+        <form id="post_form">
+            <input type="text" name="body" placeholder="Type your message...">
+        </form>
+
+        <div id="post__list">
+            {% for post in posts %}
+                <div class="post-wrapper">
+                    <strong>{{ post.created|timesince }} ago - by {{ post.sender }}</strong>
+                    <p>{{ post.body }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+</body>
+<script type="text/javascript" src="{% static 'assets/agora-rtm-sdk-1.5.1.js' %}"></script>
+<script type="text/javascript">
+    let username = localStorage.getItem('username')
+
+    if(!username) {
+        window.location = '/login'
+    }
+
+    async function init() {
+        try {
+            const response = await fetch('/static/config.json')
+            const config = await response.json()
+
+            const APP_ID = config.APP_ID
+
+            initiateRTM(APP_ID)
+        } catch (error) {
+            console.error('Failed to load config:', error)
+        }
+    }
+
+    const CHANNEL_NAME = 'main'
+
+    let client;
+    let channel;
+
+    let initiateRTM = async (APP_ID) => {
+        let response = await fetch(`/get_token/`)
+        let data = await response.json()
+
+        const UID = String(data.uid)
+        const TOKEN = data.token
+
+        client = AgoraRTM.createInstance(APP_ID)
+        await client.login({uid:UID, token:TOKEN})
+
+        channel = await client.createChannel(CHANNEL_NAME)
+        await channel.join()
+
+        channel.on('ChannelMessage', (message, peerId) => {
+            post = JSON.parse(message.text)
+            addMessageToDom(post)
+        })
+    }
+
+    init()
+
+    let form = document.getElementById('post_form')
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault()
+
+        let bodyText = e.target.body.value
+        form.reset()
+
+        submitData(bodyText)
+    })
+
+    let submitData = async (bodyText) => {
+        let response = await fetch('/add/', {
+            method:'POST',
+            headers:{
+                'Content-Type':'application/json'
+            },
+            body:JSON.stringify({'body':bodyText, 'sender':username})
+        })
+
+        let data = await response.json()
+        data['sender'] = username
+
+        channel.sendMessage({text:JSON.stringify(data), type:'text'})
+
+        addMessageToDom(data)
+    }
+
+    let addMessageToDom = async (message) => {
+        let postList = document.getElementById('post__list')
+
+        let timeSince = new Intl.RelativeTimeFormat('en')
+
+        let messageTime = new Date()
+
+        let diff = new Date() - new Date(messageTime)
+        let ago = timeSince.format(-diff / (1000 * 60 * 60 * 24), 'seconds')
+
+        let postWrapper = `<div class="post-wrapper">
+                                <strong>${ago} - by ${message.sender}</strong>
+                                <p>${message.body}</p>
+                            </div>`
+        postList.insertAdjacentHTML('afterbegin', postWrapper)
+    }
+
+    let leaveChat = async () => {
+        await client.logout()
+
+        window.location = '/login'
+    }
+
+    document.getElementById('leave-btn').addEventListener('click', leaveChat)
+</script>
+{% endblock content %}
+</html>

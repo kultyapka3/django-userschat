@@ -1,0 +1,40 @@
+{% extends 'main.html' %}
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Log in UsersChat</title>
+    <link rel="stylesheet" type="text/css" media="screen" href="{% static 'styles/main.css' %}">
+</head>
+<body>
+    {% block content %}
+        <div class="login-container">
+            <h1>Welcome to UsersChat</h1>
+            <p>Enter your name to join the conversation</p>
+
+            <form id="login_form">
+                <input type="text" name="username" placeholder="Your name" required>
+                <button type="submit">Join Chat</button>
+            </form>
+        </div>
+
+    <script type="text/javascript">
+        let form = document.getElementById('login_form')
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault()
+            let username = e.target.username.value
+            localStorage.setItem('username', username)
+
+            if(username) {
+                window.location = '/'
+            }
+        })
+    </script>
+    {% endblock content %}
+</body>
+</html>

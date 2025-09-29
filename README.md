@@ -4,6 +4,12 @@
 **Agora's Real-Time Messaging (RTM) SDK**. It allows users to log in with a username and instantly start chatting in a 
 public feed with live message updates — no page refresh required.
 
+### Main Page
+![Main](screenshots/main_page.png)
+
+### Chat Page
+![Chat](screenshots/chat_page.png)
+
 ---
 
 ## Features
@@ -11,7 +17,6 @@ public feed with live message updates — no page refresh required.
 - **Real-time messaging**: Powered by Agora RTM SDK for instant message delivery.
 - **Token-based authentication**: Securely generates Agora RTM tokens via backend.
 - **Persistent chat history**: Messages are stored in a database and displayed on page load.
-- **Responsive UI**: Clean, modern design with mobile-friendly layout.
 - **No registration/login system required**: Users enter a username and join immediately.
 - **Easy to deploy**: Built with Django, SQLite, and pure JavaScript (no additional frontend framework).
 
